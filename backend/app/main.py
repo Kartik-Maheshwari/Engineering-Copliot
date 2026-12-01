@@ -1,16 +1,16 @@
-from app.api.chat import ChatRequest, handle_chat
+from fastapi import FastAPI
+
+from app.api.chat import router as chat_router
 
 
-def main() -> None:
-    message = input("You: ")
+app = FastAPI(
+    title="AI Engineering Copilot",
+    version="0.1.0",
+)
 
-    request = ChatRequest(message=message)
-
-    response = handle_chat(request)
-
-    print("\nCopilot:")
-    print(response.answer)
+app.include_router(chat_router)
 
 
-if __name__ == "__main__":
-    main()
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}

@@ -1,6 +1,10 @@
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from app.services.chat_service import ChatService
+
+
+router = APIRouter(prefix="/api")
 
 
 class ChatRequest(BaseModel):
@@ -11,9 +15,22 @@ class ChatResponse(BaseModel):
     answer: str
 
 
-def handle_chat(request: ChatRequest) -> ChatResponse:
-    service = ChatService()
+@router.post("/chat", response_model=ChatResponse)
+def chat(request: ChatRequest) -> ChatResponse:
+    try:
+        service = ChatService()
+        answer = service.chat(request.message)
 
-    answer = service.chat(request.message)
+        return ChatResponse(answer=answer)
 
-    return ChatResponse(answer=answer)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc),
+        )
+
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to generate response.",
+        )
